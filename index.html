@@ -1,0 +1,242 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a2e25;--paper:#f4f7f5;--accent:#2e7d52;--muted:#6b7a72;--border:#d5e0d8;--card:#fff;--success:#2d6a4f;--error:#c0392b}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3{font-family:'Playfair Display',serif}
+#app{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.header h1{font-size:26px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:14px}
+.tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:10px;font-size:13px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+.search-bar input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink);margin-bottom:1rem}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer}
+.word-entry:hover{border-color:var(--accent)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.word-title{font-family:'Playfair Display',serif;font-size:17px}
+.word-pos{font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;background:#e5f2ea;padding:2px 8px;border-radius:4px}
+.word-body{padding:0 16px 14px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:14px;line-height:1.7;margin-top:10px}
+.example{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent);margin-top:8px;text-decoration:none}
+.fc-progress{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:210px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:28px;color:#fff;text-align:center}
+.fc-front p{font-size:12px;color:rgba(255,255,255,.5);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg)}
+.fc-back .pos{font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:8px}
+.fc-back .def{font-size:14px;color:var(--ink);text-align:center;line-height:1.7}
+.fc-back .ex{font-size:12px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:9px 20px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--ink)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:7px 16px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+.quiz-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:1rem}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s;border-radius:2px}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.qtype{font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.qtext{font-size:15px;line-height:1.6}
+.qword{font-family:'Playfair Display',serif;font-size:20px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.choice{padding:11px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);line-height:1.5}
+.choice:hover{border-color:var(--accent);background:#e5f2ea}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success);cursor:default}
+.choice.wrong{background:#fdf0ee;border-color:var(--error);color:var(--error);cursor:default}
+.choice.disabled{cursor:default;pointer-events:none}
+.feedback{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:1rem;display:none}
+.feedback.show{display:block}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0ee;color:var(--error)}
+.next-btn{width:100%;padding:11px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;display:none}
+.next-btn.show{display:block}
+.result-box{text-align:center;padding:2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.score-big{font-size:56px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+.result-box p{color:var(--muted);font-size:14px;margin:8px 0 1.5rem}
+.restart-btn{padding:11px 28px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+</style>
+
+<div id="app">
+  <div class="header">
+    <h1>Heating Systems Vocabulary</h1>
+    <p>16 words from the reading passage</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-glossary" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" id="tab-flashcards" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" id="tab-quiz" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+const WORDS = [
+  {word:"sensor",pos:"noun",def:"a device that detects or measures a physical property such as temperature, light or movement and records or responds to it",ex:"The sensor detects when the room temperature drops below the set level and turns the boiler on."},
+  {word:"ambient",pos:"adj",def:"relating to the surrounding area or environment, especially the temperature of a room",ex:"The thermostat measures the ambient temperature of the room to decide when to activate the boiler."},
+  {word:"switch",pos:"verb",def:"to turn a device on or off; to change from one thing to another",ex:"The thermostat is used to switch the boiler on and off depending on the room temperature."},
+  {word:"wires",pos:"noun",def:"thin flexible threads of metal used to carry electricity or connect devices",ex:"The thermostat and boiler are connected by two long wires that run through the house."},
+  {word:"radiators",pos:"noun",def:"metal devices connected to a heating system that emit heat into a room",ex:"Placing the thermostat away from radiators gives a more accurate temperature reading."},
+  {word:"measure",pos:"verb",def:"to find the size, quantity or degree of something using a standard unit or instrument",ex:"The thermostat can accurately measure the ambient temperature and respond accordingly."},
+  {word:"knob",pos:"noun",def:"a round handle or control that you turn to operate a device",ex:"The user sets their desired temperature by turning a knob on the thermostat."},
+  {word:"precisely",pos:"adv",def:"exactly and accurately; in a way that is very clear and correct",ex:"Smart thermostats allow homeowners to control their heating more precisely than older models."},
+  {word:"incorporating",pos:"verb",def:"including something as part of a larger whole; combining with something else",ex:"Smart thermostats work by incorporating smartphone apps that give users remote control."},
+  {word:"retrofitted",pos:"verb",def:"fitted with new or updated parts or technology that was not available when the original was made",ex:"Smart thermostats can be retrofitted to most existing central heating systems quite easily."},
+  {word:"screwdriver",pos:"noun",def:"a tool with a handle and a metal tip used to turn screws",ex:"Replacing the old thermostat requires only a screwdriver and takes about 30 minutes."},
+  {word:"socket",pos:"noun",def:"a device or hole into which something is fitted or plugged in order to make an electrical connection",ex:"The new smart thermostat was attached into the same socket as the old one."},
+  {word:"efficient",pos:"adj",def:"working well and producing good results without wasting time or energy",ex:"Modern central heating systems are far more efficient than those built 30 years ago."},
+  {word:"integrate",pos:"verb",def:"to combine two or more things so that they work together as a system",ex:"The new smart thermostat can integrate with other home automation devices."},
+  {word:"thermostat",pos:"noun",def:"a device that automatically regulates temperature by switching a heating or cooling system on or off",ex:"The thermostat is usually located in the middle of the house for the most accurate temperature readings."},
+  {word:"redundant",pos:"adj",def:"no longer needed or useful; superfluous",ex:"Older manual thermostats have become largely redundant as smart systems take over."},
+];
+
+let currentTab='glossary', filterText='';
+let fcOrder=WORDS.map((_,i)=>i), fcIndex=0, fcFlipped=false;
+let quizQs=[], qIndex=0, qScore=0, qAnswered=false;
+
+function showTab(tab){
+  currentTab=tab;
+  ['glossary','flashcards','quiz'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById(t+'-tab').style.display=t===tab?'block':'none';
+  });
+  if(tab==='glossary') renderGlossary();
+  else if(tab==='flashcards'){fcIndex=0;fcFlipped=false;renderFlashcard();}
+  else startQuiz();
+}
+
+function renderGlossary(){
+  const f=filterText;
+  const list=WORDS.filter(w=>w.word.toLowerCase().includes(f)||w.def.toLowerCase().includes(f));
+  let html=`<div class="search-bar"><input type="text" placeholder="Search words..." value="${f}" oninput="filterSearch(this.value)"></div><div class="word-list">`;
+  list.forEach((w,i)=>{
+    html+=`<div class="word-entry" onclick="toggleEntry(${i})">
+      <div class="word-header"><span class="word-title">${w.word}</span><span class="word-pos">${w.pos}</span></div>
+      <div class="word-body" id="entry-${i}">
+        <div class="definition">${w.def}</div>
+        <div class="example">"${w.ex}"</div>
+        <a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(w.word.split(' ')[0].toLowerCase())}" target="_blank">
+          <i class="ti ti-external-link" aria-hidden="true"></i> View in Oxford Learner's Dictionary
+        </a>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('glossary-tab').innerHTML=html;
+}
+function filterSearch(v){filterText=v.toLowerCase();renderGlossary();document.querySelector('#glossary-tab input').focus();}
+function toggleEntry(i){document.getElementById('entry-'+i).classList.toggle('open');}
+
+function renderFlashcard(){
+  const w=WORDS[fcOrder[fcIndex]];
+  document.getElementById('flashcards-tab').innerHTML=`
+    <div class="fc-progress">${fcIndex+1} / ${WORDS.length}</div>
+    <button class="shuffle-btn" onclick="shuffleFC()">🔀 Shuffle</button>
+    <div class="fc-card" onclick="flipCard()">
+      <div class="fc-inner${fcFlipped?' flipped':''}" id="fcInner">
+        <div class="fc-face fc-front"><h2>${w.word}</h2><p>tap to reveal definition</p></div>
+        <div class="fc-face fc-back">
+          <div class="pos">${w.pos}</div>
+          <div class="def">${w.def}</div>
+          <div class="ex">"${w.ex}"</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button onclick="fcNav(-1)">← Prev</button>
+      <button class="primary" onclick="fcNav(1)">Next →</button>
+    </div>`;
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('fcInner').classList.toggle('flipped',fcFlipped);}
+function fcNav(d){fcIndex=(fcIndex+d+WORDS.length)%WORDS.length;fcFlipped=false;renderFlashcard();}
+function shuffleFC(){
+  for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];}
+  fcIndex=0;fcFlipped=false;renderFlashcard();
+}
+
+function startQuiz(){
+  quizQs=buildQuiz();qIndex=0;qScore=0;qAnswered=false;renderQuiz();
+}
+function buildQuiz(){
+  const pool=[...WORDS].sort(()=>Math.random()-.5).slice(0,Math.min(15,WORDS.length));
+  return pool.map(w=>{
+    const type=Math.random()>.5?'def':'fill';
+    const wrongs=WORDS.filter(x=>x.word!==w.word).sort(()=>Math.random()-.5).slice(0,3);
+    if(type==='def'){
+      const opts=[{text:w.def,correct:true},...wrongs.map(x=>({text:x.def,correct:false}))].sort(()=>Math.random()-.5);
+      return{type,word:w.word,opts,explanation:`"${w.word}": ${w.def}`};
+    } else {
+      const key=w.word.split(' ')[0];
+      const re=new RegExp('\\b'+key+'\\b','i');
+      const sentence=w.ex.replace(re,'_____');
+      const opts=[{text:w.word,correct:true},...wrongs.map(x=>({text:x.word,correct:false}))].sort(()=>Math.random()-.5);
+      return{type,word:w.word,sentence,opts,explanation:`"${w.word}": ${w.def}`};
+    }
+  });
+}
+function renderQuiz(){
+  const tab=document.getElementById('quiz-tab');
+  if(qIndex>=quizQs.length){
+    const pct=Math.round(qScore/quizQs.length*100);
+    tab.innerHTML=`<div class="result-box">
+      <div class="score-big">${qScore}/${quizQs.length}</div>
+      <h2>Quiz complete!</h2>
+      <p>${pct>=80?'Excellent! You know these words well.':pct>=60?'Good effort! Review the ones you missed.':'Keep studying — try the flashcards and come back!'}</p>
+      <button class="restart-btn" onclick="startQuiz()">Try again</button>
+    </div>`;
+    return;
+  }
+  const q=quizQs[qIndex];
+  const prog=(qIndex/quizQs.length*100).toFixed(0);
+  tab.innerHTML=`
+    <div class="quiz-meta">
+      <span>Score: ${qScore} / ${quizQs.length}</span>
+      <span>Q${qIndex+1} of ${quizQs.length}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="quiz-q">
+      <div class="qtype">${q.type==='def'?'Choose the correct definition':'Fill in the blank'}</div>
+      <div class="qtext">${q.type==='def'
+        ?`What does <span class="qword">${q.word}</span> mean?`
+        :`Complete the sentence:<br><br><em>"${q.sentence}"</em>`
+      }</div>
+    </div>
+    <div class="choices">${q.opts.map((o,i)=>`<button class="choice" id="choice-${i}" onclick="answerQuiz(${i})">${o.text}</button>`).join('')}</div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question →</button>`;
+}
+function answerQuiz(i){
+  if(qAnswered) return;
+  qAnswered=true;
+  const q=quizQs[qIndex];
+  q.opts.forEach((_,idx)=>{
+    const btn=document.getElementById('choice-'+idx);
+    btn.classList.add('disabled');
+    if(q.opts[idx].correct) btn.classList.add('correct');
+  });
+  const fb=document.getElementById('feedback');
+  if(q.opts[i].correct){
+    qScore++;
+    fb.textContent='✓ Correct! '+q.explanation;
+    fb.className='feedback correct show';
+  } else {
+    document.getElementById('choice-'+i).classList.add('wrong');
+    fb.textContent='✗ Not quite. '+q.explanation;
+    fb.className='feedback wrong show';
+  }
+  document.getElementById('nextBtn').classList.add('show');
+}
+function nextQuestion(){qAnswered=false;qIndex++;renderQuiz();}
+
+renderGlossary();
+</script>
